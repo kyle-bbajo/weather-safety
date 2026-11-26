@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>센서 확인하기 · 무브니어</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<style>
+  .back{font-size:16px;font-weight:700;text-decoration:none}
+  .panel{background:#fff;border:1.5px solid var(--pale);border-radius:22px;padding:22px 18px;box-shadow:0 4px 18px rgba(43,50,70,.06)}
+  .seg{display:inline-flex;background:var(--pale);border-radius:999px;padding:4px;gap:4px;margin:4px 0 14px}
+  .seg button{font:inherit;font-size:16px;font-weight:700;border:0;border-radius:999px;padding:8px 16px;background:transparent;color:var(--sub);cursor:pointer}
+  .seg button[aria-pressed="true"]{background:var(--blue);color:#fff}
+  .insole{display:grid;grid-template-columns:150px 1fr;gap:18px;align-items:center}
+  .foot{display:block;margin:0 auto}
+  canvas{width:100%;height:220px;display:block}
+  .legend{display:flex;gap:16px;font-size:15px;color:var(--sub);margin-top:6px;flex-wrap:wrap}
+  .legend i{display:inline-block;width:14px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}
+  .verdict{display:inline-block;margin-top:12px;font-size:19px;font-weight:900;border-radius:12px;padding:8px 14px;color:#fff;background:var(--r0)}
+  .verdict.slip{background:var(--r2)}
+  .explain{margin-top:10px;font-size:17px;color:var(--sub)}
+  .video{position:relative;width:100%;aspect-ratio:16/9;background:#0f1424;border-radius:16px;overflow:hidden}
+  .video video,.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:contain;background:#0f1424}
+  .empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#c9d2e6;font-size:17px;text-align:center;padding:20px}
+  .facts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+  .fact{background:var(--pale);border-radius:14px;padding:12px}
+  .fact b{display:block;font-size:20px;color:var(--blue)}
+  .fact span{font-size:15px;color:var(--sub)}
+  @media (max-width:720px){.insole{grid-template-columns:1fr}.facts{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="logo" href="./">무브니어</a>
+    <a class="navbtn" href="app.html">실제 시험판 →</a>
+  </div>
+</header>
+
+<main>
+  <section style="padding-top:32px">
+    <div class="wrap">
+      <a class="back" href="./">← 처음으로</a>
+      <h2 style="margin-top:12px">센서 확인하기</h2>
+      <p class="lead">걸음을 읽는 두 가지 센서입니다. 모두 무브니어가 기판부터 펌웨어까지 직접 만들었습니다.</p>
+    </div>
+  </section>
+
+  <!-- 1. 신발 깔창 센서 -->
+  <section style="padding-top:0">
+    <div class="wrap">
+      <h3 style="color:var(--blue)">① 신발 깔창 센서</h3>
+      <p class="small" style="margin:4px 0 12px">발바닥 압력(뒤꿈치·앞꿈치)과 발의 움직임을 1초에 100번 잽니다.</p>
+      <div class="panel">
+        <div class="seg" role="group" aria-label="바닥 선택">
+          <button type="button" data-k="normal" aria-pressed="true">평소 바닥</button>
+          <button type="button" data-k="slip" aria-pressed="false">미끄러운 바닥</button>
+        </div>
+        <div class="insole">
+          <svg class="foot" width="120" height="240" viewBox="0 0 120 240" aria-label="깔창 압력 위치">
+            <path d="M60 8c26 0 42 24 42 58 0 30-10 48-12 74-2 30 8 52 4 72-4 18-18 22-34 22s-30-4-34-22c-4-20 6-42 4-72-2-26-12-44-12-74C18 32 34 8 60 8z" fill="#EEF2FB" stroke="#C9D2E6" stroke-width="2"/>
+            <circle id="dotFore" cx="60" cy="62" r="26" fill="#1240C4" opacity=".15"/>
+            <circle id="dotHeel" cx="60" cy="196" r="24" fill="#D9622E" opacity=".15"/>
+            <text x="60" y="66" text-anchor="middle" font-size="13" fill="#2B3246">앞꿈치</text>
+            <text x="60" y="200" text-anchor="middle" font-size="13" fill="#2B3246">뒤꿈치</text>
+          </svg>
+          <div>
+            <canvas id="chart" aria-label="발바닥 압력 그래프"></canvas>
+            <div class="legend"><span><i style="background:#D9622E"></i>뒤꿈치</span><span><i style="background:#1240C4"></i>앞꿈치</span><span id="src"></span></div>
+          </div>
+        </div>
+        <span class="verdict" id="verdict">판정: 평소 바닥</span>
+        <p class="explain" id="explain">평소에는 뒤꿈치 → 앞꿈치 순서로 압력이 옮겨 갑니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. 안전 실버카 -->
+  <section style="padding-top:0">
+    <div class="wrap">
+      <h3 style="color:var(--blue)">② 안전 실버카</h3>
+      <p class="small" style="margin:4px 0 12px">시판 실버카에 같은 센서 모듈을 달았습니다. 손을 놓쳐 혼자 빨라지면 스스로 멈춥니다.</p>
+      <div class="panel">
+        <div class="video" id="video"><div class="empty">영상을 불러오는 중입니다</div></div>
+        <div class="facts">
+          <div class="fact"><b>기능 구현 · 특허 출원</b><span>12월 초 MVP 모듈</span></div>
+          <div class="fact"><b>잠김 실험 2,000회</b><span>최근 100회 중 잘못 잠김 2회, 모두 바로 풀림</span></div>
+          <div class="fact"><b>걸음 기록</b><span>경로당·시장 길 걸음을 지도에 더합니다</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <b style="color:var(--ink)">무브니어(Movneer)</b>
+    <span>2026 의왕시 청년 e-Room 창업아이디어 공모전 본선 진출 아이디어</span>
+  </div>
+</footer>
+
+<script>
+/* ===== 설정 =====
+   SILVERCAR_VIDEO: 저장소에 올린 영상 파일 경로(예: "media/silvercar.mp4") 또는 유튜브 주소
+   INSOLE_JSON: 깔창 실측 기록 { fs, normal:{heel:[],fore:[]}, slip:{heel:[],fore:[]} } */
+const SILVERCAR_VIDEO = "media/silvercar.mp4";
+const INSOLE_JSON = "data/insole.json";
+
+/* ----- 실버카 영상 ----- */
+(function () {
+  const box = document.getElementById("video");
+  const yt = SILVERCAR_VIDEO.match(/(?:youtu\.be\/|v=|shorts\/)([\w-]{11})/);
+  if (yt) {
+    box.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + yt[1] + '?rel=0" title="안전 실버카 영상" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe>';
+    return;
+  }
+  const v = document.createElement("video");
+  v.src = SILVERCAR_VIDEO; v.controls = true; v.playsInline = true; v.muted = true; v.loop = true; v.preload = "metadata";
+  v.onloadeddata = () => { box.innerHTML = ""; box.appendChild(v); };
+  v.onerror = () => { box.innerHTML = '<div class="empty">안전 실버카 영상을 준비 중입니다</div>'; };
+  v.load();
+})();
+
+/* ----- 깔창 압력 재생 ----- */
+const COPY = {
+  normal: { v: "판정: 평소 바닥", e: "평소에는 뒤꿈치 → 앞꿈치 순서로 압력이 옮겨 갑니다.", cls: "" },
+  slip:   { v: "판정: 미끄러운 바닥", e: "미끄러우면 뒤꿈치와 앞꿈치가 함께 눌리며 발바닥 전체로 평평하게 디딥니다. 걸음 박자는 거의 그대로라 본인은 잘 모릅니다.", cls: "slip" }
+};
+let DATA = null, mode = "normal", t0 = performance.now();
+const cv = document.getElementById("chart"), cx = cv.getContext("2d");
+
+function demo() { // 실측 기록이 없을 때만 쓰는 예시 파형 (화면에 '예시'로 표시)
+  const fs = 100, n = 400, mk = (f) => Array.from({ length: n }, (_, i) => f((i % 100) / 100));
+  const bump = (x, c, w) => Math.max(0, 1 - ((x - c) / w) ** 2);
+  return { fs, demo: true,
+    normal: { heel: mk(x => 2.4 * bump(x, .18, .14)), fore: mk(x => 2.0 * bump(x, .42, .16)) },
+    slip:   { heel: mk(x => 1.6 * bump(x, .28, .2)),  fore: mk(x => 1.7 * bump(x, .34, .2)) } };
+}
+async function load() {
+  try {
+    const r = await fetch(INSOLE_JSON + "?t=" + Date.now());
+    if (!r.ok) throw 0;
+    DATA = await r.json();
+    document.getElementById("src").textContent = "깔창 실측 기록 재생";
+  } catch (e) {
+    DATA = demo();
+    document.getElementById("src").textContent = "예시 파형 (실측 기록 준비 중)";
+  }
+}
+function setMode(k) {
+  mode = k; t0 = performance.now();
+  document.querySelectorAll(".seg button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.k === k)));
+  const c = COPY[k], el = document.getElementById("verdict");
+  el.textContent = c.v; el.className = "verdict " + c.cls;
+  document.getElementById("explain").textContent = c.e;
+}
+document.querySelectorAll(".seg button").forEach(b => b.onclick = () => setMode(b.dataset.k));
+
+function draw(now) {
+  requestAnimationFrame(draw);
+  if (!DATA) return;
+  const d = DATA[mode], fs = DATA.fs || 100, N = Math.min(d.heel.length, d.fore.length);
+  const win = Math.min(N, fs * 3); // 3초 창
+  const dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
+  if (cv.width !== W * dpr) { cv.width = W * dpr; cv.height = H * dpr; }
+  cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, W, H);
+  const all = DATA.normal.heel.concat(DATA.normal.fore, DATA.slip.heel, DATA.slip.fore);
+  const max = Math.max(...all) * 1.1 || 1;
+  const head = Math.floor(((now - t0) / 1000) * fs) % N; // 재생 위치
+  cx.strokeStyle = "#EEF2FB"; cx.lineWidth = 1;
+  for (let g = 1; g < 4; g++) { cx.beginPath(); cx.moveTo(0, H * g / 4); cx.lineTo(W, H * g / 4); cx.stroke(); }
+  const line = (arr, col) => {
+    cx.strokeStyle = col; cx.lineWidth = 2.5; cx.beginPath();
+    for (let i = 0; i < win; i++) {
+      const v = arr[(head - win + 1 + i + N) % N];
+      const x = (i / (win - 1)) * W, y = H - 8 - (v / max) * (H - 16);
+      i ? cx.lineTo(x, y) : cx.moveTo(x, y);
+    }
+    cx.stroke();
+  };
+  line(d.heel, "#D9622E"); line(d.fore, "#1240C4");
+  const hv = d.heel[head] / max, fv = d.fore[head] / max;
+  document.getElementById("dotHeel").setAttribute("opacity", (0.12 + 0.85 * hv).toFixed(2));
+  document.getElementById("dotFore").setAttribute("opacity", (0.12 + 0.85 * fv).toFixed(2));
+}
+load().then(() => requestAnimationFrame(draw));
+</script>
+</body>
+</html>
