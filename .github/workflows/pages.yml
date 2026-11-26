@@ -48,4 +48,11 @@ jobs:
         with:
           path: .
       - id: deployment
+        continue-on-error: true   # GitHub 쪽 일시 오류("No artifacts named github-pages")가 잦아 한 번 더 시도
+        uses: actions/deploy-pages@v4
+      - name: 1분 쉬었다가 다시 배포
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 60
+      - id: deployment_retry
+        if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v4
