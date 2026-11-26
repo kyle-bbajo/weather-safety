@@ -4,172 +4,62 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>무브니어 · 의왕 어르신 보행 안전 지킴이</title>
-<meta name="description" content="오늘 밤 의왕의 결빙 위험을 미리 알려 드리고, 걸음과 안전 실버카로 미끄러운 길을 먼저 찾습니다.">
-<meta property="og:title" content="의왕 어르신 보행 안전 지킴이 · 무브니어">
-<meta property="og:description" content="오늘 밤 의왕 결빙 위험과 동별 위험 지도를 확인하세요.">
+<meta name="description" content="걸음으로 미끄러운 길 지도를 그립니다. 센서를 확인하고, 실제 시험판을 써 보세요.">
+<meta property="og:title" content="무브니어 · 의왕 어르신 보행 안전 지킴이">
+<meta property="og:description" content="센서 확인하기 · 실제 시험판(의왕 결빙 위험 지도)">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <link rel="stylesheet" href="css/style.css">
+<style>
+  .home{min-height:calc(100vh - 60px);display:flex;align-items:center;padding:40px 0 56px;background:linear-gradient(180deg,#F3F6FD 0%,var(--bg) 100%)}
+  .home .lead{margin:14px 0 28px;max-width:640px}
+  .doors{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .door{display:block;text-decoration:none;color:var(--ink);background:#fff;border:2px solid var(--pale);border-radius:22px;padding:26px 22px 22px;box-shadow:0 4px 18px rgba(43,50,70,.06);transition:border-color .15s,transform .15s}
+  .door:hover,.door:focus-visible{border-color:var(--blue);transform:translateY(-2px)}
+  .door .num{display:inline-block;font-size:14px;font-weight:700;color:var(--blue);background:var(--pale);border-radius:999px;padding:3px 12px}
+  .door h2{margin:12px 0 6px;font-size:clamp(24px,4vw,30px)}
+  .door p{font-size:17px;color:var(--sub)}
+  .door .go{display:inline-flex;align-items:center;margin-top:16px;font-weight:700;color:#fff;background:var(--blue);border-radius:12px;padding:10px 18px;font-size:17px}
+  .door.alt .go{background:#fff;color:var(--blue);border:2px solid var(--blue)}
+  @media (max-width:720px){.doors{grid-template-columns:1fr}}
+</style>
 </head>
 <body>
-
-<!-- =========================================================
-     설정: 구글 폼 링크를 여기에만 넣으면 됩니다.
-     - RESIDENT_FORM: 어르신·보호자용 (결빙 알림 · 안전 실버카 체험)
-     - ORG_FORM: 기관용 (시범 참여 · 문의). 같은 폼을 써도 됩니다.
-     - CONTACT: 하단에 보일 문의처 (비워 두면 숨김)
-     - GOATCOUNTER: 방문자 수 세기(선택). goatcounter.com 무료 계정 코드
-     - KMA_KEY: 기상청 단기예보 인증키. 실패하면 자동으로 Open-Meteo 예보 사용
-     - VWORLD_KEY: vworld.kr에서 받은 인증키. 넣으면 브이월드 지도, 비우면 OpenStreetMap
-     ========================================================= -->
-<script src="js/config.js"></script>
-
 <header>
   <div class="wrap">
-    <a class="logo" href="#top">무브니어</a>
-    <a class="navbtn" href="#risk">오늘 밤 결빙 위험</a>
+    <a class="logo" href="./">무브니어</a>
+    <span class="small">2026 의왕시 청년 e-Room</span>
   </div>
 </header>
 
-<main id="top">
-  <!-- 첫 화면 -->
-  <section class="hero">
-    <div class="wrap">
-      <p class="pill">의왕 어르신 보행 안전 지킴이</p>
-      <h1>사람은 몰라도,<br><span>몸은 먼저 압니다</span></h1>
-      <p class="lead">오늘 밤 의왕에 길이 얼지 미리 알려 드리고, 걸음과 안전 실버카로 미끄러운 길을 먼저 찾습니다. 넘어지기 전에, 길이 먼저 알려 드립니다.</p>
-      <div class="cta-row">
-        <a class="btn btn-main" href="#risk">오늘 밤 결빙 위험 보기</a>
-        <a class="btn btn-sub" href="#map">동별 위험 지도</a>
-      </div>
+<main class="home">
+  <div class="wrap">
+    <p class="pill">의왕 어르신 보행 안전 지킴이</p>
+    <h1>사람은 몰라도,<br><span style="color:var(--blue)">몸은 먼저 압니다</span></h1>
+    <p class="lead">걸음으로 미끄러운 길 지도를 그려, 어르신이 넘어지기 전에 알려 드립니다.</p>
+
+    <div class="doors">
+      <a class="door" href="sensor.html">
+        <span class="num">1</span>
+        <h2>센서 확인하기</h2>
+        <p>신발 깔창 센서가 읽은 실제 걸음과, 손을 놓치면 스스로 멈추는 안전 실버카 영상을 봅니다.</p>
+        <span class="go">센서 보기 →</span>
+      </a>
+      <a class="door alt" href="app.html">
+        <span class="num">2</span>
+        <h2>실제 시험판</h2>
+        <p>기상청 예보로 오늘 밤 의왕의 결빙 위험과 동별·골목별 위험 지도를 확인합니다.</p>
+        <span class="go">시험판 열기 →</span>
+      </a>
     </div>
-  </section>
-
-  <!-- 오늘 밤 결빙 위험 (실시간 공공 기상 예보) -->
-  <section id="risk">
-    <div class="wrap">
-      <h2>의왕 날씨와 결빙 위험</h2>
-
-      <div class="wx" id="wx">
-        <div class="wx-loc">
-          <label for="dongSel" class="sr">동 선택</label>
-          <select id="dongSel" aria-label="동 선택"></select>
-        </div>
-        <div class="wx-now">
-          <div class="wx-icon" id="wxIcon" aria-hidden="true"></div>
-          <div class="wx-temp" id="wxTemp">--°</div>
-        </div>
-        <p class="wx-diff" id="wxDiff">&nbsp;</p>
-        <p class="wx-sky" id="wxSky">불러오는 중</p>
-        <p class="wx-meta" id="wxMeta">&nbsp;</p>
-        <div class="chips" id="wxChips"></div>
-        <div class="wtabs" role="tablist" aria-label="시간별 보기">
-          <button class="wtab" role="tab" aria-selected="true" data-k="temp">날씨</button>
-          <button class="wtab" role="tab" aria-selected="false" data-k="rain">강수</button>
-          <button class="wtab" role="tab" aria-selected="false" data-k="wind">바람</button>
-          <button class="wtab" role="tab" aria-selected="false" data-k="hum">습도</button>
-          <button class="wtab" role="tab" aria-selected="false" data-k="ice">결빙</button>
-        </div>
-        <div class="hourly" id="hourly" aria-label="시간별 예보"></div>
-        <p class="wx-src" id="wxSrc"></p>
-      </div>
-
-      <h3 style="margin-top:32px">밤사이 결빙 위험</h3>
-      <div class="tabs" role="tablist" aria-label="예보 시점">
-        <button class="tab" role="tab" id="tab0" aria-selected="true" data-night="0">오늘 밤</button>
-        <button class="tab" role="tab" id="tab1" aria-selected="false" data-night="1">내일 밤</button>
-      </div>
-
-      <div id="riskCard" class="risk-card" aria-live="polite">
-        <div class="risk-top">
-          <span class="risk-label" id="riskWhen">의왕시 전체</span>
-          <span class="risk-level" id="riskLevel">불러오는 중</span>
-        </div>
-        <p class="risk-reason" id="riskReason">기상 예보를 받아 오고 있습니다.</p>
-        <p class="risk-meta" id="riskMeta"></p>
-      </div>
-
-      <div class="wear" id="wear" aria-live="polite">
-        <h3>외출 옷차림 · 준비</h3>
-        <p class="wear-temp" id="wearTemp"></p>
-        <ul id="wearList"></ul>
-      </div>
-
-      <h3 style="margin-top:18px">골목별 위험 지도</h3>
-      <p class="small" style="margin-top:4px">길을 누르면 그 구간의 리포트가 보입니다. 동 원은 지도를 확대하면 골목 색으로 바뀝니다.</p>
-      <div id="map" role="img" aria-label="의왕시 골목별 결빙 위험 지도"></div>
-      <div class="dongs" id="dongs"></div>
-
-      <div class="report" id="report" hidden>
-        <h3>골목별 위험 리포트 <span class="small" id="repWhen"></span></h3>
-        <div class="rep-sum" id="repSum"></div>
-        <ol class="rep-list" id="repList"></ol>
-        <p class="small" id="repNote">공공데이터(기상청 예보 · 길 모양 · 지형 경사)로 계산한 예측입니다. 시범 기간에는 발·허리 센서와 실버카의 실제 걸음으로 확인해 고쳐 갑니다.</p>
-      </div>
-
-      <div class="legend" aria-hidden="true">
-        <span><i style="background:var(--r0)"></i>낮음</span>
-        <span><i style="background:var(--r1)"></i>보통</span>
-        <span><i style="background:var(--r2)"></i>높음</span>
-        <span><i style="background:var(--r3)"></i>매우 높음</span>
-      </div>
-      <p class="notice"><span id="srcNote">기상 예보</span>로 계산한 시범 정보입니다. 실제 길 상태는 그늘·경사·배수에 따라 다를 수 있으니 외출할 때는 늘 발밑을 살펴 주세요. 구간별 위험은 시범 기간에 참여자 걸음 데이터로 채워 갑니다.</p>
-    </div>
-  </section>
-
-  <!-- 원리 -->
-  <section style="background:#F6F8FD">
-    <div class="wrap">
-      <h2>왜 걸음으로 알 수 있나요?</h2>
-      <p class="quote">미끄러운 길에서 사람은 잘 모르고 걷지만,<br>몸은 이미 조심 걸음으로 바뀝니다.</p>
-      <p class="lead">건강한 성인 100명이 미끄러운 바닥과 평지를 걸은 연구에서, 걸음 박자는 거의 그대로였지만 발과 다리의 움직임 크기는 크게 줄었습니다. 만보계처럼 걸음 수만 세서는 알 수 없고, 발이 바닥을 딛는 모양을 봐야 합니다.</p>
-      <div class="stats">
-        <div class="stat"><b>100명</b><span>미끄러운 바닥 포함 지면 5종 보행 연구 (12만 개 데이터)</span></div>
-        <div class="stat"><b>0.92~0.94</b><span>지면 5종 구분 정확도 (macro-F1)</span></div>
-        <div class="stat"><b>본인 기준</b><span>남과 비교하지 않고 그분의 평소 걸음과 비교</span></div>
-      </div>
-      <p class="small" style="margin-top:12px">무브니어 대표 연구. Sports Biomechanics 게재 진행 중, ISBS 2026 발표. 어르신 걸음에서의 확인은 의왕 시범에서 진행합니다.</p>
-    </div>
-  </section>
-
-  <!-- 서비스 -->
-  <section>
-    <div class="wrap">
-      <h2>세 가지로 지킵니다</h2>
-      <div class="grid3">
-        <div class="card">
-          <p class="tag">평상시 · 매일</p>
-          <h3>공공데이터로 미리 알림</h3>
-          <p>기상 예보로 얼 만한 밤을 골라 전날 문자로 알려 드립니다. 센서 없이 의왕 어디서나 받으실 수 있습니다.</p>
-        </div>
-        <div class="card dark">
-          <p class="tag">활동 시간 · 실시간</p>
-          <h3>일하는 걸음으로 확인</h3>
-          <p>어르신 일자리 참여자와 환경미화원이 신은 신발 센서가 조심 걸음을 잡아, 실제로 미끄러운 구간을 지도에 띄웁니다.</p>
-        </div>
-        <div class="card">
-          <p class="tag">매일 외출 · 개인</p>
-          <h3>안전 실버카</h3>
-          <p>내리막에서 손을 놓쳐 혼자 구르면 스스로 멈추고, 넘어지거나 큰 충격이 오면 동의한 보호자에게 알립니다. 기존 실버카에 다는 안전 모듈로, 인도 경사로 시험을 마쳤습니다.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
+  </div>
 </main>
 
 <footer>
   <div class="wrap">
     <b style="color:var(--ink)">무브니어(Movneer)</b>
     <span>2026 의왕시 청년 e-Room 창업아이디어 공모전 본선 진출 아이디어</span>
-    <span id="contact"></span>
-    <span>날씨 자료: 기상청 단기예보(공공데이터포털), 예비 자료 <a href="https://open-meteo.com/" rel="noopener">Open-Meteo</a> (CC BY 4.0) · 지도: <span id="mapSrc">OpenStreetMap 기여자</span></span>
   </div>
 </footer>
-
-
-<script src="js/app.js"></script>
 </body>
 </html>
