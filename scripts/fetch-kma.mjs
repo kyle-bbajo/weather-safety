@@ -4,7 +4,19 @@
 import { writeFile, mkdir } from "node:fs/promises";
 
 const KEY = process.env.KMA_KEY;
-if (!KEY) { console.log("KMA_KEY 가 없어 기상청 자료를 건너뜁니다 (페이지는 예비 예보를 씁니다)."); process.exit(0); }
+// Actions 에서는 매번 빈 저장소로 시작하므로, 실패하면 지금 사이트에 올라가 있는 파일을 받아 그대로 다시 배포합니다.
+const LIVE_JSON = "https://kyle-bbajo.github.io/weather-safety/data/kma.json";
+async function keepPrevious(why) {
+  try {
+    const r = await fetch(LIVE_JSON + "?t=" + Date.now(), { signal: AbortSignal.timeout(20000) });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const txt = await r.text(); JSON.parse(txt);
+    await mkdir("data", { recursive: true });
+    await writeFile("data/kma.json", txt);
+    console.log(why + " → 지금 사이트의 이전 파일을 유지합니다.");
+  } catch (e) { console.log(why + " → 이전 파일도 받지 못했습니다 (" + e.message + "). 페이지는 예비 예보를 씁니다."); }
+}
+if (!KEY) { await keepPrevious("KMA_KEY 가 없음"); process.exit(0); }
 
 // js/app.js 와 같은 동 좌표
 const DONGS = [
@@ -68,7 +80,7 @@ for (const k of grids) {
   if (vilage) ok++;
   out.grids[k] = { vilage, ncst, ncstY };
 }
-if (!ok) { console.log("기상청 자료를 하나도 받지 못해 이전 파일을 그대로 둡니다."); process.exit(0); }
 await mkdir("data", { recursive: true });
+if (!ok) { await keepPrevious("기상청 자료를 하나도 받지 못함"); process.exit(0); }
 await writeFile("data/kma.json", JSON.stringify(out));
 console.log("저장 완료:", grids.join(" "), out.updatedAt);
